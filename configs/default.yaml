@@ -1,0 +1,28 @@
+project:
+  random_seed: 42
+  default_region: Tegna
+
+data:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  outputs_dir: outputs
+  zenodo_record_url: https://zenodo.org/api/records/556152
+  tegna_archive_member: The-SmartH2O-project-datasets-4a5fa01/Tegna/anonymizer.zip
+  tegna_extract_dir: data/raw/tegna_extracted
+  valencia_archive_member: The-SmartH2O-project-datasets-4a5fa01/Valencia/anonymizer.zip
+  valencia_extract_dir: data/raw/valencia_extracted
+
+cleaning:
+  duplicate_keep: last
+  max_gap_hours_to_distribute: 6
+  short_gap_fill_hours: 2
+  outlier_iqr_multiplier: 3.0
+  minimum_coverage_days: 180
+  maximum_missing_ratio: 0.20
+  maximum_negative_increments: 24
+
+reports:
+  quality_report_path: outputs/tables/data_quality_report.csv
+  hourly_demand_path: outputs/tables/household_hourly_demand.parquet
+  household_static_path: outputs/tables/household_static_overview.csv

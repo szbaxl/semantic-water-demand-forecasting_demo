@@ -5,7 +5,12 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from water_demand_demo.data import compute_quality_report, reconstruct_hourly_demand
+from water_demand_demo.data import (
+    build_behaviour_features,
+    compute_quality_report,
+    reconstruct_hourly_demand,
+    split_hourly_series,
+)
 
 
 def load_test_config() -> dict:
@@ -81,3 +86,48 @@ def test_quality_report_contains_required_columns() -> None:
     }
     assert required.issubset(report.columns)
     assert report.loc[report["smart_meter_id"] == 1, "duplicate_timestamp_count"].iat[0] == 2
+
+
+def test_split_hourly_series_preserves_order_and_assigns_all_rows() -> None:
+    config = load_test_config()
+    frame = pd.DataFrame(
+        {
+            "smart_meter_id": [1] * 10,
+            "tst": pd.date_range("2024-01-01 00:00:00", periods=10, freq="h"),
+            "hourly_demand": [1.0] * 10,
+            "gap_hours": [1] * 10,
+            "is_outlier": [False] * 10,
+            "is_imputed_short_gap": [False] * 10,
+        }
+    )
+    split = split_hourly_series(frame, config)
+    assert split["tst"].is_monotonic_increasing
+    assert split["split"].tolist() == ["train"] * 7 + ["val"] + ["test"] * 2
+
+
+def test_build_behaviour_features_emits_hourly_share_columns() -> None:
+    frame = pd.DataFrame(
+        {
+            "smart_meter_id": [7] * 6,
+            "tst": pd.to_datetime(
+                [
+                    "2024-01-01 00:00:00",
+                    "2024-01-01 01:00:00",
+                    "2024-01-01 02:00:00",
+                    "2024-01-01 03:00:00",
+                    "2024-01-01 04:00:00",
+                    "2024-01-01 05:00:00",
+                ]
+            ),
+            "hourly_demand": [1.0, 2.0, 3.0, 0.0, 0.0, 0.0],
+            "gap_hours": [1] * 6,
+            "is_outlier": [False] * 6,
+            "is_imputed_short_gap": [False] * 6,
+            "split": ["train"] * 6,
+        }
+    )
+    features = build_behaviour_features(frame)
+    assert "mean_hour_00" in features.columns
+    assert "share_hour_00" in features.columns
+    assert features.loc[0, "peak_hour"] == 2
+    assert abs(features.loc[0, "night_share"] - 1.0) < 1e-9

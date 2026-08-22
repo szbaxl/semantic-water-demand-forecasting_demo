@@ -22,7 +22,21 @@ cleaning:
   maximum_missing_ratio: 0.20
   maximum_negative_increments: 24
 
+splits:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+clustering:
+  min_k: 2
+  max_k: 6
+  pca_components: 6
+
 reports:
   quality_report_path: outputs/tables/data_quality_report.csv
   hourly_demand_path: outputs/tables/household_hourly_demand.parquet
   household_static_path: outputs/tables/household_static_overview.csv
+  behaviour_feature_path: outputs/tables/household_behaviour_features.csv
+  consumer_profile_path: outputs/tables/consumer_profiles.csv
+  split_summary_path: outputs/tables/household_split_summary.csv
+  cluster_metric_path: outputs/metrics/cluster_selection_metrics.csv

@@ -3,4 +3,5 @@ numpy>=1.26
 pyarrow>=17.0
 PyYAML>=6.0
 requests>=2.32
+scikit-learn>=1.5
 pytest>=8.3

@@ -1,0 +1,87 @@
+project:
+  random_seed: 42
+  default_region: Tegna
+
+data:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  outputs_dir: outputs
+  zenodo_record_url: https://zenodo.org/api/records/556152
+  tegna_archive_member: The-SmartH2O-project-datasets-4a5fa01/Tegna/anonymizer.zip
+  tegna_extract_dir: data/raw/tegna_extracted
+  valencia_archive_member: The-SmartH2O-project-datasets-4a5fa01/Valencia/anonymizer.zip
+  valencia_extract_dir: data/raw/valencia_extracted
+
+cleaning:
+  duplicate_keep: last
+  max_gap_hours_to_distribute: 6
+  short_gap_fill_hours: 2
+  outlier_iqr_multiplier: 3.0
+  minimum_coverage_days: 180
+  maximum_missing_ratio: 0.20
+  maximum_negative_increments: 24
+
+splits:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+clustering:
+  min_k: 2
+  max_k: 6
+  pca_components: 6
+
+ontology:
+  base_uri: "https://example.org/water-demand-demo/"
+  ontology_dir: ontology
+  ontology_path: ontology/consumer_profile.owl
+  instance_path: ontology/household_instances.ttl
+  query_path: ontology/example_queries.sparql
+  ontology_readme_path: ontology/README.md
+  semantic_feature_path: outputs/tables/semantic_profile_features.csv
+
+forecasting:
+  target_horizon_hours: 1
+  lag_hours: [1, 2, 3, 6, 12, 24]
+  rolling_windows: [6, 12, 24]
+  add_profile_interactions: true
+  use_log_target: true
+  candidate_max_depths: [3]
+  candidate_learning_rates: [0.05]
+  max_iter: 120
+  run_xgboost: false
+  xgboost_train_limit: 300000
+  xgboost_val_limit: 60000
+  xgboost_candidate_depths: [4, 6]
+  xgboost_candidate_learning_rates: [0.05]
+  xgboost_n_estimators: 300
+  xgboost_subsample: 0.8
+  xgboost_colsample_bytree: 0.8
+  run_neural_network: true
+  neural_network_train_limit: 50000
+  neural_network_val_limit: 10000
+  neural_network_hidden_layers:
+    - [64, 32]
+  neural_network_alphas: [0.0001, 0.001]
+  neural_network_max_iter: 40
+  run_gaussian_process: true
+  gaussian_process_train_limit: 1000
+  gaussian_process_val_limit: 300
+  gaussian_process_length_scales: [1.0]
+  gaussian_process_noise_levels: [0.001]
+
+reports:
+  quality_report_path: outputs/tables/data_quality_report.csv
+  hourly_demand_path: outputs/tables/household_hourly_demand.parquet
+  household_static_path: outputs/tables/household_static_overview.csv
+  behaviour_feature_path: outputs/tables/household_behaviour_features.csv
+  consumer_profile_path: outputs/tables/consumer_profiles.csv
+  split_summary_path: outputs/tables/household_split_summary.csv
+  cluster_metric_path: outputs/metrics/cluster_selection_metrics.csv
+  forecast_dataset_path: outputs/tables/forecast_supervised_dataset_feature_full_fast.csv
+  forecast_prediction_path: outputs/tables/forecast_predictions_feature_full_fast.csv
+  overall_metric_path: outputs/metrics/overall_metrics_feature_full_fast.csv
+  metric_by_profile_path: outputs/metrics/metrics_by_consumer_type_feature_full_fast.csv
+
+

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+  xmlns:owl="http://www.w3.org/2002/07/owl#"
+  xmlns:demo="https://example.org/water-demand-demo/"
+>
+  <owl:DatatypeProperty rdf:about="https://example.org/water-demand-demo/hasFeatureName">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/BehaviouralFeature"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://example.org/water-demand-demo/Forecast">
+    <rdfs:label>Forecast</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://example.org/water-demand-demo/madeObservation">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/WaterMeter"/>
+    <rdfs:range rdf:resource="https://example.org/water-demand-demo/ConsumptionObservation"/>
+  </owl:ObjectProperty>
+  <demo:ConsumerType rdf:about="https://example.org/water-demand-demo/consumer-type/Profile_3">
+    <rdfs:label>Profile_3</rdfs:label>
+  </demo:ConsumerType>
+  <owl:ObjectProperty rdf:about="https://example.org/water-demand-demo/hasTypicalPattern">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/ConsumerProfile"/>
+    <rdfs:range rdf:resource="https://example.org/water-demand-demo/ConsumptionPattern"/>
+  </owl:ObjectProperty>
+  <demo:ConsumerType rdf:about="https://example.org/water-demand-demo/consumer-type/Profile_4">
+    <rdfs:label>Profile_4</rdfs:label>
+  </demo:ConsumerType>
+  <owl:DatatypeProperty rdf:about="https://example.org/water-demand-demo/hasFeatureValue">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/BehaviouralFeature"/>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/water-demand-demo/hasProfile">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/Household"/>
+    <rdfs:range rdf:resource="https://example.org/water-demand-demo/ConsumerProfile"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/water-demand-demo/observedForHousehold">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/ConsumptionObservation"/>
+    <rdfs:range rdf:resource="https://example.org/water-demand-demo/Household"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/water-demand-demo/hasWaterMeter">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/Household"/>
+    <rdfs:range rdf:resource="https://example.org/water-demand-demo/WaterMeter"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/water-demand-demo/hasBehaviouralFeature">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/ConsumerProfile"/>
+    <rdfs:range rdf:resource="https://example.org/water-demand-demo/BehaviouralFeature"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/water-demand-demo/belongsToConsumerType">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/ConsumerProfile"/>
+    <rdfs:range rdf:resource="https://example.org/water-demand-demo/ConsumerType"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/water-demand-demo/hasContextFactor">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/Household"/>
+    <rdfs:range rdf:resource="https://example.org/water-demand-demo/ContextFactor"/>
+  </owl:ObjectProperty>
+  <demo:ConsumerType rdf:about="https://example.org/water-demand-demo/consumer-type/Profile_1">
+    <rdfs:label>Profile_1</rdfs:label>
+  </demo:ConsumerType>
+  <owl:DatatypeProperty rdf:about="https://example.org/water-demand-demo/hasDataResource">
+    <rdfs:domain rdf:resource="https://example.org/water-demand-demo/Household"/>
+  </owl:DatatypeProperty>
+  <demo:ConsumerType rdf:about="https://example.org/water-demand-demo/consumer-type/Profile_2">
+    <rdfs:label>Profile_2</rdfs:label>
+  </demo:ConsumerType>
+  <owl:Class rdf:about="https://example.org/water-demand-demo/WaterMeter">
+    <rdfs:label>WaterMeter</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://saref.etsi.org/core/Device"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/water-demand-demo/BehaviouralFeature">
+    <rdfs:label>BehaviouralFeature</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/water-demand-demo/Household">
+    <rdfs:label>Household</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/water-demand-demo/ContextFactor">
+    <rdfs:label>ContextFactor</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/water-demand-demo/ConsumerProfile">
+    <rdfs:label>ConsumerProfile</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/water-demand-demo/ConsumptionObservation">
+    <rdfs:label>ConsumptionObservation</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/ns/sosa/Observation"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/water-demand-demo/ConsumptionPattern">
+    <rdfs:label>ConsumptionPattern</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/water-demand-demo/ConsumerType">
+    <rdfs:label>ConsumerType</rdfs:label>
+  </owl:Class>
+</rdf:RDF>

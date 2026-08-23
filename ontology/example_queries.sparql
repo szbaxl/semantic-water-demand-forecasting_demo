@@ -1,0 +1,54 @@
+# 1. Query a household profile and consumer type
+PREFIX demo: <https://example.org/water-demand-demo/>
+SELECT ?household ?consumerType ?profileName ?featureName ?featureValue
+WHERE {
+  ?household a demo:Household ;
+             demo:hasProfile ?profile .
+  ?profile demo:belongsToConsumerType ?consumerType ;
+           rdfs:label ?profileName ;
+           demo:hasBehaviouralFeature ?feature .
+  ?feature demo:hasFeatureName ?featureName ;
+           demo:hasFeatureValue ?featureValue .
+}
+
+# 2. Query all households under one consumer type
+PREFIX demo: <https://example.org/water-demand-demo/>
+SELECT ?consumerType ?household
+WHERE {
+  ?household demo:hasProfile ?profile .
+  ?profile demo:belongsToConsumerType ?consumerType .
+}
+
+# 3. Households with garden or irrigation and high evening use
+PREFIX demo: <https://example.org/water-demand-demo/>
+SELECT ?household ?featureValue
+WHERE {
+  ?household a demo:Household ;
+             demo:hasContextFactor ?context ;
+             demo:hasProfile ?profile .
+  ?context demo:hasFeatureName ?contextName ;
+           demo:hasFeatureValue ?contextValue .
+  FILTER (?contextName IN ("household_garden", "irrigation_system") && ?contextValue > 0)
+  ?profile demo:hasBehaviouralFeature ?feature .
+  ?feature demo:hasFeatureName "evening_share" ;
+           demo:hasFeatureValue ?featureValue .
+  FILTER (?featureValue >= 0.25)
+}
+
+# 4. Export semantic features used by the forecasting model
+PREFIX demo: <https://example.org/water-demand-demo/>
+SELECT ?householdId ?consumerType ?profileName ?meanHourlyDemand ?peakHour ?weekendWeekdayRatio
+WHERE {
+  ?household a demo:Household ;
+             demo:hasFeatureValue ?householdId ;
+             demo:hasProfile ?profile .
+  ?profile rdfs:label ?profileName ;
+           demo:belongsToConsumerType ?consumerType ;
+           demo:hasBehaviouralFeature ?meanFeature, ?peakFeature, ?weekendFeature .
+  ?meanFeature demo:hasFeatureName "mean_hourly_demand" ;
+               demo:hasFeatureValue ?meanHourlyDemand .
+  ?peakFeature demo:hasFeatureName "peak_hour" ;
+               demo:hasFeatureValue ?peakHour .
+  ?weekendFeature demo:hasFeatureName "weekend_weekday_ratio" ;
+                  demo:hasFeatureValue ?weekendWeekdayRatio .
+}

@@ -189,3 +189,33 @@ def test_prepare_feature_matrices_keeps_new_feature_families() -> None:
     assert "same_hour_mean_3d" in feature_columns
     assert "trend_diff_24h" in feature_columns
     assert "daily_cumulative_demand" in feature_columns
+
+
+def test_same_hour_statistics_use_previous_days_same_hour() -> None:
+    values = ([1.0] * 24) + ([10.0] * 24) + ([100.0] * 24) + ([1000.0] * 24)
+    hourly = pd.DataFrame(
+        {
+            "smart_meter_id": [7] * 96,
+            "tst": pd.date_range("2024-01-01 00:00:00", periods=96, freq="h"),
+            "hourly_demand": values,
+            "gap_hours": [1] * 96,
+            "is_outlier": [False] * 96,
+            "is_imputed_short_gap": [False] * 96,
+        }
+    )
+    semantic = pd.DataFrame({"smart_meter_id": [7], "profile_id": ["Profile_7"], "profile_name": ["regular"]})
+    config = {
+        "splits": {"train_ratio": 0.70, "val_ratio": 0.15, "test_ratio": 0.15},
+        "forecasting": {
+            "lag_hours": [1, 2, 3, 6, 12, 24],
+            "rolling_windows": [6, 12, 24],
+            "add_same_hour_statistics": True,
+            "same_hour_windows_days": [3],
+            "add_extended_lags": True,
+            "extended_lag_hours": [48, 72],
+        },
+    }
+    supervised = build_forecast_supervised_dataset(hourly, semantic, config)
+    row = supervised.loc[supervised["target_tst"] == pd.Timestamp("2024-01-04 00:00:00")].iloc[0]
+    assert row["same_hour_mean_3d"] == 37.0
+

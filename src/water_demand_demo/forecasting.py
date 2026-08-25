@@ -71,6 +71,9 @@ def build_forecast_supervised_dataset(
     if bool(forecast_cfg.get("add_extended_lags", False)):
         lag_hours.extend(int(value) for value in forecast_cfg.get("extended_lag_hours", []))
         lag_hours = sorted(set(lag_hours))
+    if bool(forecast_cfg.get("add_weekly_lags", False)):
+        lag_hours.extend(int(value) for value in forecast_cfg.get("weekly_lag_hours", []))
+        lag_hours = sorted(set(lag_hours))
     rolling_windows = [int(value) for value in forecast_cfg["rolling_windows"]]
 
     split_frame = split_hourly_series(hourly_frame, config).copy()
@@ -81,6 +84,11 @@ def build_forecast_supervised_dataset(
     split_frame["date"] = split_frame["tst"].dt.date
     split_frame["hour_sin"] = np.sin(2 * np.pi * split_frame["hour_of_day"] / 24.0)
     split_frame["hour_cos"] = np.cos(2 * np.pi * split_frame["hour_of_day"] / 24.0)
+    split_frame["day_of_week_sin"] = np.sin(2 * np.pi * split_frame["day_of_week"] / 7.0)
+    split_frame["day_of_week_cos"] = np.cos(2 * np.pi * split_frame["day_of_week"] / 7.0)
+    week_hour = split_frame["day_of_week"] * 24 + split_frame["hour_of_day"]
+    split_frame["week_hour_sin"] = np.sin(2 * np.pi * week_hour / 168.0)
+    split_frame["week_hour_cos"] = np.cos(2 * np.pi * week_hour / 168.0)
 
     grouped = split_frame.groupby("smart_meter_id", group_keys=False)
     for lag in lag_hours:
@@ -107,10 +115,23 @@ def build_forecast_supervised_dataset(
 
     if bool(forecast_cfg.get("add_same_hour_statistics", False)):
         for window_days in [int(value) for value in forecast_cfg.get("same_hour_windows_days", [])]:
-            same_hour_mean = grouped["hourly_demand"].shift(24).rolling(window_days, min_periods=window_days).mean()
-            same_hour_std = grouped["hourly_demand"].shift(24).rolling(window_days, min_periods=window_days).std()
-            split_frame[f"same_hour_mean_{window_days}d"] = same_hour_mean.reset_index(level=0, drop=True).fillna(0.0)
-            split_frame[f"same_hour_std_{window_days}d"] = same_hour_std.reset_index(level=0, drop=True).fillna(0.0)
+            same_hour_lags = [
+                grouped["hourly_demand"].shift(24 * day).rename(f"same_hour_lag_{day}d")
+                for day in range(1, window_days + 1)
+            ]
+            same_hour_frame = pd.concat(same_hour_lags, axis=1)
+            split_frame[f"same_hour_mean_{window_days}d"] = same_hour_frame.mean(axis=1)
+            split_frame[f"same_hour_std_{window_days}d"] = same_hour_frame.std(axis=1).fillna(0.0)
+
+    if bool(forecast_cfg.get("add_same_weekday_statistics", False)):
+        for window_weeks in [int(value) for value in forecast_cfg.get("same_weekday_windows_weeks", [])]:
+            same_weekday_lags = [
+                grouped["hourly_demand"].shift(168 * week).rename(f"same_weekday_lag_{week}w")
+                for week in range(1, window_weeks + 1)
+            ]
+            same_weekday_frame = pd.concat(same_weekday_lags, axis=1)
+            split_frame[f"same_weekday_mean_{window_weeks}w"] = same_weekday_frame.mean(axis=1)
+            split_frame[f"same_weekday_std_{window_weeks}w"] = same_weekday_frame.std(axis=1).fillna(0.0)
 
     if bool(forecast_cfg.get("add_trend_features", False)):
         if {"lag_1h", "lag_2h"}.issubset(split_frame.columns):
@@ -122,7 +143,12 @@ def build_forecast_supervised_dataset(
         if {"rolling_std_6h", "rolling_std_24h"}.issubset(split_frame.columns):
             split_frame["trend_std_6h_vs_24h"] = split_frame["rolling_std_6h"] - split_frame["rolling_std_24h"]
 
-    max_lag = max(lag_hours)
+    required_history_hours = list(lag_hours)
+    if bool(forecast_cfg.get("add_same_hour_statistics", False)):
+        required_history_hours.extend(24 * int(value) for value in forecast_cfg.get("same_hour_windows_days", []))
+    if bool(forecast_cfg.get("add_same_weekday_statistics", False)):
+        required_history_hours.extend(168 * int(value) for value in forecast_cfg.get("same_weekday_windows_weeks", []))
+    max_lag = max(required_history_hours)
     shifted_outlier = grouped["is_outlier"].shift(1).eq(True).astype("int64")
     shifted_gap = grouped["is_imputed_short_gap"].shift(1).eq(True).astype("int64")
     split_frame["history_has_outlier"] = (
@@ -131,9 +157,8 @@ def build_forecast_supervised_dataset(
     split_frame["history_has_imputation"] = (
         shifted_gap.rolling(max_lag, min_periods=max_lag).max().reset_index(level=0, drop=True).fillna(0).astype(bool)
     )
-    continuity = (
-        split_frame["tst"] - split_frame[f"lag_{max_lag}h_tst"]
-    ).dt.total_seconds().div(3600)
+    required_tst = grouped["tst"].shift(max_lag)
+    continuity = (split_frame["tst"] - required_tst).dt.total_seconds().div(3600)
     supervised = split_frame.loc[continuity == max_lag].copy()
     supervised = supervised.loc[~supervised["is_outlier"]].copy()
     supervised = supervised.loc[~supervised["history_has_outlier"]].copy()
@@ -168,9 +193,21 @@ def _prepare_feature_matrices(
         or column.startswith("rolling_mean_")
         or column.startswith("rolling_std_")
         or column.startswith("same_hour_")
+        or column.startswith("same_weekday_")
         or column.startswith("trend_")
         or column.startswith("daily_")
-        or column in {"hour_of_day", "day_of_week", "is_weekend", "hour_sin", "hour_cos"}
+        or column
+        in {
+            "hour_of_day",
+            "day_of_week",
+            "is_weekend",
+            "hour_sin",
+            "hour_cos",
+            "day_of_week_sin",
+            "day_of_week_cos",
+            "week_hour_sin",
+            "week_hour_cos",
+        }
     ]
     semantic_columns = [
         "profile_id",
@@ -710,3 +747,4 @@ def prepare_milestone4_forecasting_from_config(config: dict) -> ForecastOutputs:
 def prepare_milestone4_forecasting(config_path: str | Path) -> ForecastOutputs:
     config = load_config(config_path)
     return prepare_milestone4_forecasting_from_config(config)
+

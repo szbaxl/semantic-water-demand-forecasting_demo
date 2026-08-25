@@ -45,6 +45,16 @@ forecasting:
   target_horizon_hours: 1
   lag_hours: [1, 2, 3, 6, 12, 24]
   rolling_windows: [6, 12, 24]
+  add_extended_lags: true
+  extended_lag_hours: [48, 72]
+  add_weekly_lags: false
+  weekly_lag_hours: []
+  add_same_hour_statistics: true
+  same_hour_windows_days: [3]
+  add_same_weekday_statistics: false
+  same_weekday_windows_weeks: [1]
+  add_trend_features: true
+  add_daily_progress_features: true
   add_profile_interactions: true
   use_log_target: true
   candidate_max_depths: [3, 5]
@@ -83,3 +93,5 @@ reports:
   forecast_prediction_path: outputs/tables/forecast_predictions.csv
   overall_metric_path: outputs/metrics/overall_metrics.csv
   metric_by_profile_path: outputs/metrics/metrics_by_consumer_type.csv
+
+

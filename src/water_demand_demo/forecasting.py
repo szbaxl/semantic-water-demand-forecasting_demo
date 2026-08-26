@@ -210,7 +210,6 @@ def _prepare_feature_matrices(
         }
     ]
     semantic_columns = [
-        "profile_id",
         "profile_name",
         "mean_hourly_demand",
         "std_hourly_demand",
@@ -220,13 +219,6 @@ def _prepare_feature_matrices(
         "morning_share",
         "evening_share",
         "peak_hour",
-        "household_size",
-        "household_garden",
-        "household_pool",
-        "irrigation_system",
-        "residency_type",
-        "number_bathrooms",
-        "building_size",
     ]
     feature_columns = list(base_features)
     if use_semantic_features:
@@ -747,4 +739,5 @@ def prepare_milestone4_forecasting_from_config(config: dict) -> ForecastOutputs:
 def prepare_milestone4_forecasting(config_path: str | Path) -> ForecastOutputs:
     config = load_config(config_path)
     return prepare_milestone4_forecasting_from_config(config)
+
 
